@@ -1,0 +1,10 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NekoMixer.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://NekoMixer/Defaults.axaml" />
+    <!-- The selected Themes/*.axaml file is appended here at runtime by ThemeManager. -->
+  </Application.Styles>
+</Application>

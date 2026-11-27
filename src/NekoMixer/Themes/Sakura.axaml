@@ -1,0 +1,65 @@
+<!-- Sakura -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoMixer.Controls">
+
+  <Styles.Resources>
+    <x:String x:Key="BaseVariant">Light</x:String>
+
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F2FFF4F7" />
+    <SolidColorBrush x:Key="ChannelBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ChannelHoverBrush" Color="#FFE4EC" />
+    <SolidColorBrush x:Key="TextBrush" Color="#5A3442" />
+    <SolidColorBrush x:Key="SubtleTextBrush" Color="#B08795" />
+    <SolidColorBrush x:Key="VolumeTrackBrush" Color="#FBD9E3" />
+    <LinearGradientBrush x:Key="VolumeFillBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Offset="0" Color="#FFB7CB" />
+      <GradientStop Offset="1" Color="#FF7FA6" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="VolumePeakBrush" Color="#FF5C8E" />
+    <SolidColorBrush x:Key="VolumeThumbBrush" Color="#FF5C8E" />
+    <SolidColorBrush x:Key="MutedFillBrush" Color="#E5C9D2" />
+    <SolidColorBrush x:Key="MuteBadgeBrush" Color="#E0245E" />
+    <SolidColorBrush x:Key="StatusBackgroundBrush" Color="#F25A3442" />
+    <SolidColorBrush x:Key="DialogBackgroundBrush" Color="#FFF4F7" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF5C8E" />
+    <SolidColorBrush x:Key="ErrorTextBrush" Color="#C0143C" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="White" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF7FA6" />
+  </Styles.Resources>
+
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <Style Selector="FlyoutPresenter.routing">
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+  <Style Selector="ContextMenu">
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+
+  <Style Selector="Border.status TextBlock">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <Style Selector="Border.channel">
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="BoxShadow" Value="0 1 3 0 #20D4708F" />
+  </Style>
+
+  <Style Selector="c|VolumeBar /template/ Border#PART_Track">
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="c|VolumeBar /template/ Border#PART_Thumb">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="BorderBrush" Value="White" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <Style Selector="Border.channel.master TextBlock.name">
+    <Setter Property="Foreground" Value="#E0245E" />
+  </Style>
+</Styles>

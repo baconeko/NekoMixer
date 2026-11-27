@@ -1,0 +1,351 @@
+<!--
+  Base look, compiled into the app. Theme files in Themes/ are loaded AFTER this,
+  so a theme only needs to override what it wants to change (like a CSS cascade).
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoMixer.Controls">
+
+  <Styles.Resources>
+    <!-- Colors / brushes: themes usually just override these. -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#E61C1C22" />
+    <SolidColorBrush x:Key="ChannelBackgroundBrush" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="ChannelHoverBrush" Color="#22FFFFFF" />
+    <SolidColorBrush x:Key="TextBrush" Color="#F2F2F2" />
+    <SolidColorBrush x:Key="SubtleTextBrush" Color="#A0A0A8" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#6CB8FF" />
+    <SolidColorBrush x:Key="VolumeTrackBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="VolumeFillBrush" Color="#806CB8FF" />
+    <SolidColorBrush x:Key="VolumePeakBrush" Color="#6CB8FF" />
+    <SolidColorBrush x:Key="VolumeThumbBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="MutedFillBrush" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="MuteBadgeBrush" Color="#FF6B6B" />
+    <SolidColorBrush x:Key="StatusBackgroundBrush" Color="#E6303038" />
+    <SolidColorBrush x:Key="StatusErrorBrush" Color="#E6A03030" />
+    <SolidColorBrush x:Key="DialogBackgroundBrush" Color="#202028" />
+    <SolidColorBrush x:Key="ErrorTextBrush" Color="#FF8A8A" />
+    <!-- Text drawn on top of AccentBrush (e.g. the OK / Save buttons). -->
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#10141C" />
+
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- The volume bar's template. Looks are set by the "^ /template/" styles below rather than
+         inline on the parts, because inline values would beat theme styles (like CSS inline styles). -->
+    <ControlTheme x:Key="{x:Type c:VolumeBar}" TargetType="c:VolumeBar">
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel Background="Transparent">
+            <Border Name="PART_Track" ClipToBounds="True">
+              <Panel>
+                <Border Name="PART_Fill" />
+                <Border Name="PART_Peak" />
+              </Panel>
+            </Border>
+            <Border Name="PART_Thumb" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^ /template/ Border#PART_Track">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource VolumeTrackBrush}" />
+      </Style>
+      <Style Selector="^ /template/ Border#PART_Fill">
+        <Setter Property="Background" Value="{DynamicResource VolumeFillBrush}" />
+      </Style>
+      <Style Selector="^ /template/ Border#PART_Peak">
+        <Setter Property="Background" Value="{DynamicResource VolumePeakBrush}" />
+      </Style>
+      <Style Selector="^ /template/ Border#PART_Thumb">
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="12" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource VolumeThumbBrush}" />
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <!-- ===== Window ===== -->
+  <!-- TopLevel = windows AND popups (device picker, menus), so fonts/colors carry over. -->
+  <Style Selector=":is(TopLevel)">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+
+  <Style Selector="Border.root">
+    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+
+  <!-- Gap between tiles: UniformGrid has no spacing, so tiles carry a margin.
+       Sizes here are the compact layout; the large layout overrides them at the end of this file. -->
+  <Style Selector="Border.channel">
+    <!-- Same 2px margin on every side, so the gap between rows matches the gap between columns (4px).
+         Compact: 20px content + 4 padding + 4 margin = 28px rows: six rows fit in 176px. -->
+    <Setter Property="Margin" Value="2" />
+    <Setter Property="Padding" Value="3,2,6,2" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource ChannelBackgroundBrush}" />
+  </Style>
+  <!-- Every tile opens its details popup when clicked. -->
+  <Style Selector="Border.channel">
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Border.channel:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ChannelHoverBrush}" />
+  </Style>
+  <Style Selector="Border.channel.inactive TextBlock.name">
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+  </Style>
+  <Style Selector="Border.channel.master TextBlock.name">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.channel.muted c|VolumeBar /template/ Border#PART_Fill">
+    <Setter Property="Background" Value="{DynamicResource MutedFillBrush}" />
+  </Style>
+  <Style Selector="Border.channel.muted c|VolumeBar /template/ Border#PART_Peak">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- ===== Icon / mute button ===== -->
+  <Style Selector="Button.mute">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,6,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.mute:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ChannelHoverBrush}" />
+  </Style>
+  <Style Selector="Button.mute:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ChannelBackgroundBrush}" />
+  </Style>
+  <Style Selector="Button.mute Image">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+  </Style>
+  <Style Selector="Border.channel.muted Button.mute Image, Border.channel.muted Button.mute TextBlock.glyph">
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+
+  <Style Selector="TextBlock.glyph">
+    <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.mute-badge">
+    <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="Foreground" Value="{DynamicResource MuteBadgeBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="0,0,-2,-2" />
+  </Style>
+
+  <!-- ===== Text ===== -->
+  <Style Selector="TextBlock.name">
+    <Setter Property="Width" Value="92" />
+    <Setter Property="Margin" Value="0,0,8,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.percent">
+    <Setter Property="Width" Value="26" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+
+  <!-- ===== Status toast (theme errors, position readout) ===== -->
+  <Style Selector="Border.status">
+    <Setter Property="Background" Value="{DynamicResource StatusBackgroundBrush}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="Margin" Value="6" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+  </Style>
+  <Style Selector="Border.status.error">
+    <Setter Property="Background" Value="{DynamicResource StatusErrorBrush}" />
+  </Style>
+
+
+  <!-- ===== Right-click menu ===== -->
+  <!-- Colors come from FluentBridge.cs; separators use a shared Fluent color, so restyle them here. -->
+  <Style Selector="ContextMenu Separator">
+    <Setter Property="Background" Value="{DynamicResource VolumeTrackBrush}" />
+  </Style>
+
+  <!-- ===== Per-app device popup (click an app tile) ===== -->
+  <Style Selector="FlyoutPresenter.routing">
+    <Setter Property="Background" Value="{DynamicResource DialogBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="TextBlock.routing-title">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.routing-subtitle">
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- Pin star (top right of the popup). Outline when unpinned, filled accent when pinned. -->
+  <Style Selector="Button.pin">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="8,-4,-4,0" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.pin:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ChannelHoverBrush}" />
+  </Style>
+  <Style Selector="Button.pin:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ChannelBackgroundBrush}" />
+  </Style>
+  <Style Selector="TextBlock.pin-glyph">
+    <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+  </Style>
+  <Style Selector="Button.pin.pinned TextBlock.pin-glyph">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="Grid.routing-header">
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+  <Style Selector="TextBlock.routing-label">
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+    <Setter Property="Margin" Value="0,4,0,0" />
+  </Style>
+  <Style Selector="TextBlock.routing-note">
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,6,0,0" />
+  </Style>
+  <Style Selector="TextBlock.routing-error">
+    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- ===== Dialogs (Position & size, Keybinds) ===== -->
+  <Style Selector=":is(Window).dialog">
+    <Setter Property="Background" Value="{DynamicResource DialogBackgroundBrush}" />
+  </Style>
+  <Style Selector="TextBlock.dialog-note">
+    <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,10,0" />
+  </Style>
+  <Style Selector="TextBlock.field-error">
+    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Margin" Value="0,2,0,6" />
+  </Style>
+  <Style Selector="Button.hotkey-box">
+    <Setter Property="Margin" Value="0,3" />
+  </Style>
+  <Style Selector="Button.hotkey-box.recording">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.icon-button">
+    <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+
+  <!-- ===== Large tile layout (the default; "Compact view" in the menu switches it off) =====
+       Kept last so these win over the shared/compact rules above.
+       Sizing: 40px icon + 12 padding + 4 margin = 56px rows: three rows fit in 176px. -->
+  <Style Selector="Border.channel.large">
+    <Setter Property="Padding" Value="6,6,8,6" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Border.channel.large Button.mute">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Margin" Value="0,0,10,0" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Border.channel.large Button.mute Image">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+  </Style>
+  <Style Selector="Border.channel.large TextBlock.glyph">
+    <Setter Property="FontSize" Value="24" />
+  </Style>
+  <Style Selector="Border.channel.large TextBlock.mute-badge">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Margin" Value="0,0,-3,-3" />
+  </Style>
+  <Style Selector="Border.channel.large TextBlock.name">
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="Margin" Value="0,0,6,1" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+  </Style>
+  <Style Selector="Border.channel.large c|VolumeBar">
+    <Setter Property="Height" Value="20" />
+  </Style>
+  <Style Selector="Border.channel.large TextBlock.percent">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Margin" Value="6,0,0,0" />
+  </Style>
+
+  <!-- Pin star on large tiles: always shown when pinned; otherwise appears on hover. -->
+  <Style Selector="Button.tile-pin">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,-2,1" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Border.channel:pointerover Button.tile-pin">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.tile-pin.pinned">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.tile-pin:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ChannelHoverBrush}" />
+  </Style>
+  <Style Selector="Button.tile-pin TextBlock.pin-glyph">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.tile-pin.pinned TextBlock.pin-glyph">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+</Styles>

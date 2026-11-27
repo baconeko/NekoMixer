@@ -1,0 +1,32 @@
+<!-- Midnight -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoMixer.Controls">
+
+  <Styles.Resources>
+    <x:String x:Key="BaseVariant">Dark</x:String>
+
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#D9181820" />
+    <SolidColorBrush x:Key="ChannelBackgroundBrush" Color="#12FFFFFF" />
+    <SolidColorBrush x:Key="ChannelHoverBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="TextBrush" Color="#F2F2F5" />
+    <SolidColorBrush x:Key="SubtleTextBrush" Color="#9A9AA6" />
+    <SolidColorBrush x:Key="VolumeTrackBrush" Color="#30FFFFFF" />
+    <SolidColorBrush x:Key="VolumeFillBrush" Color="#706CB8FF" />
+    <SolidColorBrush x:Key="VolumePeakBrush" Color="#8CCBFF" />
+    <SolidColorBrush x:Key="VolumeThumbBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="MutedFillBrush" Color="#38FFFFFF" />
+    <SolidColorBrush x:Key="MuteBadgeBrush" Color="#FF6B6B" />
+    <SolidColorBrush x:Key="DialogBackgroundBrush" Color="#1E1E26" />
+  </Styles.Resources>
+
+  <Style Selector="c|VolumeBar:dragging /template/ Border#PART_Thumb">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="CornerRadius" Value="7" />
+  </Style>
+
+  <Style Selector="Border.channel.master">
+    <Setter Property="Background" Value="#226CB8FF" />
+  </Style>
+</Styles>

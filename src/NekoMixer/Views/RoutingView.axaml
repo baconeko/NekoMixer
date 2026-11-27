@@ -1,0 +1,56 @@
+<!-- Details popup that opens when you click any tile: full name, pin star, and device pickers for apps. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NekoMixer.ViewModels"
+             x:Class="NekoMixer.Views.RoutingView"
+             x:DataType="vm:RoutingViewModel"
+             Classes="routing"
+             Width="380">
+  <UserControl.Resources>
+    <DataTemplate x:Key="DeviceTemplate" x:DataType="vm:DeviceOption">
+      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <StackPanel Spacing="4">
+    <Grid ColumnDefinitions="Auto,*,Auto" Classes="routing-header">
+      <Panel Width="20" Height="20" Margin="0,1,8,0" VerticalAlignment="Top">
+        <Image Source="{Binding Icon}" Width="20" Height="20"
+               IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="glyph" Text="{Binding Glyph}"
+                   IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}" />
+      </Panel>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <!-- Wraps instead of trimming, so the full name is always readable here. -->
+        <TextBlock Classes="routing-title" Text="{Binding Name}" />
+        <TextBlock Classes="routing-subtitle" Text="{Binding Subtitle}"
+                   IsVisible="{Binding Subtitle, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <Button Grid.Column="2" Classes="pin" Classes.pinned="{Binding IsPinned}"
+              Command="{Binding TogglePinCommand}" IsVisible="{Binding CanPin}"
+              ToolTip.Tip="{Binding PinTooltip}">
+        <Panel>
+          <TextBlock Classes="pin-glyph" Text="&#xE734;" IsVisible="{Binding !IsPinned}" />
+          <TextBlock Classes="pin-glyph" Text="&#xE735;" IsVisible="{Binding IsPinned}" />
+        </Panel>
+      </Button>
+    </Grid>
+
+    <StackPanel Spacing="4" IsVisible="{Binding ShowDevices}">
+      <TextBlock Classes="routing-label" Text="Output device" />
+      <ComboBox HorizontalAlignment="Stretch"
+                ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedOutput}"
+                ItemTemplate="{StaticResource DeviceTemplate}" />
+
+      <TextBlock Classes="routing-label" Text="Input device" />
+      <ComboBox HorizontalAlignment="Stretch"
+                ItemsSource="{Binding Inputs}" SelectedItem="{Binding SelectedInput}"
+                ItemTemplate="{StaticResource DeviceTemplate}" />
+
+      <TextBlock Classes="routing-error" Text="{Binding Error}"
+                 IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="routing-note"
+                 Text="Some apps may require a restart to take effect." />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

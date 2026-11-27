@@ -1,0 +1,117 @@
+<!-- Rosé Pine Dawn (https://rosepinetheme.com) -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoMixer.Controls">
+
+  <Styles.Resources>
+    <x:String x:Key="BaseVariant">Light</x:String>
+
+    <!-- Palette -->
+    <Color x:Key="Base">#faf4ed</Color>
+    <Color x:Key="Surface">#fffaf3</Color>
+    <Color x:Key="Overlay">#f2e9e1</Color>
+    <Color x:Key="Muted">#9893a5</Color>
+    <Color x:Key="Subtle">#797593</Color>
+    <Color x:Key="Text">#575279</Color>
+    <Color x:Key="Love">#b4637a</Color>
+    <Color x:Key="Gold">#ea9d34</Color>
+    <Color x:Key="Rose">#d7827e</Color>
+    <Color x:Key="Pine">#286983</Color>
+    <Color x:Key="Foam">#56949f</Color>
+    <Color x:Key="Iris">#907aa9</Color>
+    <Color x:Key="HighlightLow">#f4ede8</Color>
+    <Color x:Key="HighlightMed">#dfdad9</Color>
+    <Color x:Key="HighlightHigh">#cecacd</Color>
+
+    <SolidColorBrush x:Key="RpBaseBrush" Color="{StaticResource Base}" />
+    <SolidColorBrush x:Key="RpStarBrush" Color="{StaticResource Iris}" />
+    <SolidColorBrush x:Key="RpMasterBrush" Color="{StaticResource Pine}" />
+    <SolidColorBrush x:Key="RpHighlightMedBrush" Color="{StaticResource HighlightMed}" />
+
+    <!-- Mixer -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource Base}" />
+    <SolidColorBrush x:Key="ChannelBackgroundBrush" Color="{StaticResource Surface}" />
+    <SolidColorBrush x:Key="ChannelHoverBrush" Color="{StaticResource Overlay}" />
+    <SolidColorBrush x:Key="TextBrush" Color="{StaticResource Text}" />
+    <SolidColorBrush x:Key="SubtleTextBrush" Color="{StaticResource Subtle}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource Pine}" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource Base}" />
+    <SolidColorBrush x:Key="VolumeTrackBrush" Color="{StaticResource HighlightMed}" />
+    <SolidColorBrush x:Key="VolumeFillBrush" Color="{StaticResource Pine}" />
+    <SolidColorBrush x:Key="VolumePeakBrush" Color="{StaticResource Foam}" />
+    <SolidColorBrush x:Key="VolumeThumbBrush" Color="{StaticResource Pine}" />
+    <SolidColorBrush x:Key="MutedFillBrush" Color="{StaticResource HighlightHigh}" />
+    <SolidColorBrush x:Key="MuteBadgeBrush" Color="{StaticResource Love}" />
+    <SolidColorBrush x:Key="ErrorTextBrush" Color="{StaticResource Love}" />
+    <SolidColorBrush x:Key="StatusBackgroundBrush" Color="{StaticResource Overlay}" />
+    <SolidColorBrush x:Key="StatusErrorBrush" Color="{StaticResource Love}" />
+
+    <!-- Popups, dialogs, built-in controls -->
+    <SolidColorBrush x:Key="DialogBackgroundBrush" Color="{StaticResource Surface}" />
+    <SolidColorBrush x:Key="MenuBackgroundBrush" Color="{StaticResource Overlay}" />
+    <SolidColorBrush x:Key="MenuBorderBrush" Color="{StaticResource HighlightMed}" />
+    <SolidColorBrush x:Key="MenuHoverBrush" Color="{StaticResource HighlightMed}" />
+    <SolidColorBrush x:Key="TooltipBackgroundBrush" Color="{StaticResource Base}" />
+    <SolidColorBrush x:Key="DropdownBackgroundBrush" Color="{StaticResource Overlay}" />
+    <SolidColorBrush x:Key="DropdownHoverBrush" Color="{StaticResource HighlightMed}" />
+    <SolidColorBrush x:Key="DropdownBorderBrush" Color="{StaticResource HighlightMed}" />
+    <SolidColorBrush x:Key="DropdownListBackgroundBrush" Color="{StaticResource Overlay}" />
+    <SolidColorBrush x:Key="DropdownSelectedBrush" Color="{StaticResource HighlightMed}" />
+    <SolidColorBrush x:Key="DropdownSelectedTextBrush" Color="{StaticResource Text}" />
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="{StaticResource Overlay}" />
+    <SolidColorBrush x:Key="ControlHoverBrush" Color="{StaticResource HighlightMed}" />
+    <SolidColorBrush x:Key="ControlPressedBrush" Color="{StaticResource HighlightLow}" />
+    <SolidColorBrush x:Key="ControlBorderBrush" Color="{StaticResource HighlightMed}" />
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="{StaticResource Overlay}" />
+  </Styles.Resources>
+
+  <Style Selector="Border.channel">
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Border.channel.large">
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="c|VolumeBar /template/ Border#PART_Track">
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <Style Selector="Border.channel.master TextBlock.name">
+    <Setter Property="Foreground" Value="{DynamicResource RpMasterBrush}" />
+  </Style>
+
+  <Style Selector="Button.mute:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RpHighlightMedBrush}" />
+  </Style>
+  <Style Selector="Button.tile-pin:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RpHighlightMedBrush}" />
+  </Style>
+  <Style Selector="Button.pin:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RpHighlightMedBrush}" />
+  </Style>
+
+  <Style Selector="Button.tile-pin.pinned TextBlock.pin-glyph">
+    <Setter Property="Foreground" Value="{DynamicResource RpStarBrush}" />
+  </Style>
+  <Style Selector="Button.pin.pinned TextBlock.pin-glyph">
+    <Setter Property="Foreground" Value="{DynamicResource RpStarBrush}" />
+  </Style>
+
+  <Style Selector="FlyoutPresenter.routing">
+    <Setter Property="BorderBrush" Value="{DynamicResource RpHighlightMedBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
+  <Style Selector="Border.status.error TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource RpBaseBrush}" />
+  </Style>
+
+  <Style Selector="c|VolumeBar /template/ Border#PART_Thumb">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RpBaseBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+</Styles>

@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="avares://NekoMixer/Assets/neko.ico"
+        x:Class="NekoMixer.Views.PositionDialog"
+        Classes="dialog"
+        Title="Position &amp; size"
+        SizeToContent="WidthAndHeight"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock Classes="dialog-note" MaxWidth="300" TextWrapping="Wrap"
+               Text="X/Y can be negative for monitors left of or above the main monitor" />
+
+    <Grid ColumnDefinitions="Auto,120,16,Auto,120" RowDefinitions="Auto,8,Auto">
+      <TextBlock Grid.Row="0" Grid.Column="0" Text="X" Classes="field-label" />
+      <NumericUpDown Grid.Row="0" Grid.Column="1" x:Name="XBox" FormatString="0" Increment="1"
+                     Minimum="-100000" Maximum="100000" />
+      <TextBlock Grid.Row="2" Grid.Column="0" Text="Y" Classes="field-label" />
+      <NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="YBox" FormatString="0" Increment="1"
+                     Minimum="-100000" Maximum="100000" />
+
+      <TextBlock Grid.Row="0" Grid.Column="3" Text="Width" Classes="field-label" />
+      <NumericUpDown Grid.Row="0" Grid.Column="4" x:Name="WidthBox" FormatString="0" Increment="1"
+                     Minimum="100" Maximum="20000" />
+      <TextBlock Grid.Row="2" Grid.Column="3" Text="Height" Classes="field-label" />
+      <NumericUpDown Grid.Row="2" Grid.Column="4" x:Name="HeightBox" FormatString="0" Increment="1"
+                     Minimum="30" Maximum="20000" />
+    </Grid>
+
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <Button x:Name="UseCurrentButton" Content="Use current" Click="OnUseCurrent"
+              ToolTip.Tip="Fill in what the window is right now" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <Button Content="Apply" Click="OnApply" />
+        <Button Content="OK" Classes="accent" Click="OnOk" IsDefault="True" />
+        <Button Content="Cancel" Click="OnCancel" IsCancel="True" />
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</Window>

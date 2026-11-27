@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="avares://NekoMixer/Assets/neko.ico"
+        x:Class="NekoMixer.Views.KeybindsWindow"
+        Classes="dialog"
+        Title="Keybinds"
+        SizeToContent="WidthAndHeight"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock Classes="dialog-note" MaxWidth="380" TextWrapping="Wrap"
+               Text="System-wide keybinds. Click a box to set, Escape to cancel." />
+
+    <!-- Rows are added from code: label, shortcut box, clear button, error text. -->
+    <Grid x:Name="Rows" ColumnDefinitions="Auto,200,Auto" />
+
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Content="Save" Classes="accent" Click="OnSave" />
+      <Button Content="Cancel" Click="OnCancel" />
+    </StackPanel>
+  </StackPanel>
+</Window>

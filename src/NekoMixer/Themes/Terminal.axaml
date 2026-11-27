@@ -1,0 +1,82 @@
+<!-- Terminal -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:NekoMixer.Controls">
+
+  <Styles.Resources>
+    <x:String x:Key="BaseVariant">Dark</x:String>
+
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#0A0F0A" />
+    <SolidColorBrush x:Key="ChannelBackgroundBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ChannelHoverBrush" Color="#1433FF66" />
+    <SolidColorBrush x:Key="TextBrush" Color="#33FF66" />
+    <SolidColorBrush x:Key="SubtleTextBrush" Color="#1E8F3D" />
+    <SolidColorBrush x:Key="VolumeTrackBrush" Color="#0F2A16" />
+    <SolidColorBrush x:Key="VolumeFillBrush" Color="#1E8F3D" />
+    <SolidColorBrush x:Key="VolumePeakBrush" Color="#33FF66" />
+    <SolidColorBrush x:Key="VolumeThumbBrush" Color="#B3FFC6" />
+    <SolidColorBrush x:Key="MutedFillBrush" Color="#3A3A3A" />
+    <SolidColorBrush x:Key="MuteBadgeBrush" Color="#FF3B3B" />
+    <SolidColorBrush x:Key="StatusBackgroundBrush" Color="#0A0F0A" />
+    <SolidColorBrush x:Key="DialogBackgroundBrush" Color="#0A0F0A" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#33FF66" />
+    <SolidColorBrush x:Key="DropdownBorderBrush" Color="#1E8F3D" />
+    <SolidColorBrush x:Key="DropdownSelectedBrush" Color="#33FF66" />
+    <SolidColorBrush x:Key="DropdownSelectedTextBrush" Color="#0A0F0A" />
+    <SolidColorBrush x:Key="MenuHoverBrush" Color="#33FF66" />
+    <SolidColorBrush x:Key="MenuHoverTextBrush" Color="#0A0F0A" />
+    <SolidColorBrush x:Key="MenuBorderBrush" Color="#1E8F3D" />
+
+    <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+  </Styles.Resources>
+
+  <Style Selector="FlyoutPresenter.routing">
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderBrush" Value="#1E8F3D" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector=":is(TopLevel)">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+    <Setter Property="FontSize" Value="11" />
+  </Style>
+
+  <Style Selector="Border.root">
+    <Setter Property="BorderBrush" Value="#1E8F3D" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="Border.channel">
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderBrush" Value="#0F2A16" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <Style Selector="Border.status">
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderBrush" Value="#33FF66" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="c|VolumeBar /template/ Border#PART_Track">
+    <Setter Property="Height" Value="10" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="c|VolumeBar /template/ Border#PART_Peak">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="c|VolumeBar /template/ Border#PART_Thumb">
+    <Setter Property="Width" Value="3" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <Style Selector="Button.mute">
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Button.mute /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+</Styles>

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Exe icon (Explorer, Task Manager, Startup apps). Windows use the same file via avares://. -->
+    <ApplicationIcon>Assets\neko.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <RootNamespace>NekoMixer</RootNamespace>
+    <AssemblyName>NekoMixer</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <!-- Lets themes be loaded from loose .axaml files at runtime (live-editable). -->
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\neko.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Themes are embedded in the exe as raw text (not compiled XAML) and loaded at runtime by
+         ThemeManager, so the single exe ships with them and users can still override them. -->
+    <AvaloniaXaml Remove="Themes\**" />
+    <EmbeddedResource Include="Themes\*.axaml" LogicalName="Themes/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- SkiaSharp/HarfBuzz ship ~100 MB of native debug symbols; they're not needed to run. -->
+  <Target Name="DropSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <!-- In Debug builds the app reads themes straight from the source folder,
+         so edits to src/NekoMixer/Themes/*.axaml show up live while it runs. -->
+    <AssemblyMetadata Include="ThemeSourceDir" Value="$(MSBuildProjectDirectory)\Themes" />
+  </ItemGroup>
+
+</Project>

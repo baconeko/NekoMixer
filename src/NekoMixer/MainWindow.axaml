@@ -1,0 +1,105 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NekoMixer.ViewModels"
+        xmlns:c="using:NekoMixer.Controls"
+        Icon="avares://NekoMixer/Assets/neko.ico"
+        x:Class="NekoMixer.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Neko Mixer"
+        Width="630" Height="175"
+        MinWidth="160" MinHeight="40"
+        WindowDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="AcrylicBlur">
+
+  <!-- Two tile layouts; MainWindow swaps them when "Compact view" is toggled.
+       Both use the same classes (channel, mute, name, percent, ...) so themes style both,
+       plus .large / .compact on the tile (and .compact on Border.root) to target one. -->
+  <Window.Resources>
+
+    <!-- Large (default): big icon, name above the slider, pin star. -->
+    <DataTemplate x:Key="LargeTile" x:DataType="vm:ChannelViewModel">
+      <Border Classes="channel large"
+              Classes.muted="{Binding IsMuted}"
+              Classes.inactive="{Binding !IsActive}"
+              Classes.master="{Binding IsMaster}"
+              Classes.routable="{Binding CanRoute}"
+              Classes.pinned="{Binding IsPinned}">
+        <Grid ColumnDefinitions="Auto,*">
+          <Button Classes="mute" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="Mute / unmute">
+            <Panel>
+              <Image Source="{Binding Icon}"
+                     IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <TextBlock Classes="glyph" Text="{Binding Glyph}"
+                         IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}" />
+              <TextBlock Classes="mute-badge" Text="&#xE74F;" IsVisible="{Binding IsMuted}" />
+            </Panel>
+          </Button>
+          <Grid Grid.Column="1" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+            <TextBlock Classes="name" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+            <Button Grid.Column="1" Classes="tile-pin" Classes.pinned="{Binding IsPinned}"
+                    Command="{Binding TogglePinCommand}" IsVisible="{Binding CanPin}"
+                    ToolTip.Tip="Pin / unpin">
+              <Panel>
+                <TextBlock Classes="pin-glyph" Text="&#xE734;" IsVisible="{Binding !IsPinned}" />
+                <TextBlock Classes="pin-glyph" Text="&#xE735;" IsVisible="{Binding IsPinned}" />
+              </Panel>
+            </Button>
+            <c:VolumeBar Grid.Row="1" Value="{Binding Volume}" Peak="{Binding Peak}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Classes="percent" Text="{Binding Percent}" />
+          </Grid>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- Compact: one line per app (icon, name, slider, number). -->
+    <DataTemplate x:Key="CompactTile" x:DataType="vm:ChannelViewModel">
+      <Border Classes="channel compact"
+              Classes.muted="{Binding IsMuted}"
+              Classes.inactive="{Binding !IsActive}"
+              Classes.master="{Binding IsMaster}"
+              Classes.routable="{Binding CanRoute}"
+              Classes.pinned="{Binding IsPinned}">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+          <Button Classes="mute" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="Mute / unmute">
+            <Panel>
+              <Image Source="{Binding Icon}"
+                     IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <TextBlock Classes="glyph" Text="{Binding Glyph}"
+                         IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}" />
+              <TextBlock Classes="mute-badge" Text="&#xE74F;" IsVisible="{Binding IsMuted}" />
+            </Panel>
+          </Button>
+          <TextBlock Grid.Column="1" Classes="name" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+          <c:VolumeBar Grid.Column="2" Value="{Binding Volume}" Peak="{Binding Peak}" />
+          <TextBlock Grid.Column="3" Classes="percent" Text="{Binding Percent}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+
+  <!-- The outer 5px act as resize borders (handled in MainWindow.HitTestEdges). -->
+  <Panel x:Name="Frame">
+    <!-- Drag anywhere to move, click a tile for details, right-click for options. -->
+    <Border x:Name="Root" Classes="root">
+      <Panel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl x:Name="Tiles" ItemsSource="{Binding Channels}"
+                        ItemTemplate="{StaticResource LargeTile}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="{Binding EffectiveColumns}" VerticalAlignment="Top" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <Border Classes="status" Classes.error="{Binding IsStatusError}"
+                IsVisible="{Binding StatusMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                IsHitTestVisible="False">
+          <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+        </Border>
+      </Panel>
+    </Border>
+  </Panel>
+</Window>
