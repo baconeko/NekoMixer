@@ -28,6 +28,8 @@ public partial class MainWindow : Window
     private PointerPressedEventArgs? _pendingPress;
     private Point _pendingPoint;
     private Border? _pendingTile;
+    /// <summary>The press was on the volume number: a click there types a volume instead.</summary>
+    private bool _pendingOnNumber;
 
     public MainWindow()
     {
@@ -68,6 +70,10 @@ public partial class MainWindow : Window
         Root.PointerMoved += OnRootPointerMoved;
         Root.PointerReleased += OnRootPointerReleased;
         Root.PointerCaptureLost += (_, _) => ClearPending(null);
+        // Any press outside the box being typed in (even on a volume bar) abandons the edit.
+        Root.AddHandler(PointerPressedEvent, OnAnyPointerPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel,
+            handledEventsToo: true);
+        Deactivated += (_, _) => CancelVolumeEdits();
 
         Opened += OnOpened;
         Closing += (_, _) => SaveWindowState();
@@ -222,6 +228,7 @@ public partial class MainWindow : Window
             _pendingPress = e;
             _pendingPoint = point.Position;
             _pendingTile = tile;
+            _pendingOnNumber = e.Source is TextBlock { Classes: var c } && c.Contains("percent");
             e.Pointer.Capture(Root);
             e.Handled = true;
             return;
@@ -241,14 +248,57 @@ public partial class MainWindow : Window
     private void OnRootPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         if (_pendingTile is not { } tile) return;
+        bool onNumber = _pendingOnNumber;
         ClearPending(e.Pointer);
-        OpenRouting(tile);
+        if (onNumber) BeginVolumeEdit(tile);
+        else OpenRouting(tile);
+    }
+
+    // ───────────────────────── typing a volume ─────────────────────────
+
+    private void BeginVolumeEdit(Border tile)
+    {
+        if (tile.DataContext is not ChannelViewModel channel) return;
+        CancelVolumeEdits();
+        channel.BeginEdit();
+        Activate(); // the window doesn't take focus on its own (ShowActivated = false)
+        // The box only becomes focusable once it's visible, after the next layout pass.
+        Dispatcher.UIThread.Post(() =>
+            tile.GetVisualDescendants().OfType<TextBox>().FirstOrDefault()?.Focus(), DispatcherPriority.Loaded);
+    }
+
+    private void CancelVolumeEdits()
+    {
+        foreach (var c in _vm.Channels) c.EndEdit(commit: false);
+    }
+
+    private void OnAnyPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        for (var v = e.Source as Visual; v is not null; v = v.GetVisualParent())
+            if (v is TextBox { Classes: var c } && c.Contains("volume-edit")) return;
+        CancelVolumeEdits();
+    }
+
+    private void OnVolumeEditKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox { DataContext: ChannelViewModel channel }) return;
+        if (e.Key is Key.Enter or Key.Escape)
+        {
+            channel.EndEdit(commit: e.Key == Key.Enter);
+            e.Handled = true;
+        }
+    }
+
+    private void OnVolumeEditLostFocus(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is TextBox { DataContext: ChannelViewModel channel }) channel.EndEdit(commit: false);
     }
 
     private void ClearPending(IPointer? pointer)
     {
         _pendingPress = null;
         _pendingTile = null;
+        _pendingOnNumber = false;
         pointer?.Capture(null);
     }
 

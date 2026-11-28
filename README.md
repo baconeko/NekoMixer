@@ -19,6 +19,7 @@ dotnet publish src/NekoMixer -p:PublishProfile=win-x64
 
 - **Drag** anywhere to move, drag any edge or corner to resize. Window tools like PowerToys FancyZones can move and resize it too.
 - **Click an app's icon** to mute it.
+- **Click the volume number** to type a volume (Enter applies; Esc, clicking away or leaving it blank keeps the old one). On a Voicemeeter input the number is in dB, from -60 to +12.
 - **Click an app's name or tile** to choose which input/output device that app uses.
 - **Right-click** anywhere for columns, theme, always-on-top, lock position, position/size, keybinds, settings.
 
@@ -53,7 +54,7 @@ Properties are set with `<Setter Property="..." Value="..."/>`. Colors are `#RRG
 | Window background | `Border.root` (`.compact` in compact view) |
 | Tile | `Border.channel` with `.master` `.muted` `.inactive` `.pinned` `.routable`, and `.large` or `.compact` |
 | Icon / mute button | `Button.mute` |
-| Text | `TextBlock.name` `.percent` `.glyph` `.mute-badge` |
+| Text | `TextBlock.name` `.percent` (`.db` when it shows Voicemeeter dB) `.glyph` `.mute-badge` |
 | Volume bar | `c\|VolumeBar`, parts `PART_Track` `PART_Fill` `PART_Peak` `PART_Thumb`, `:dragging` |
 | Star on large tiles | `Button.tile-pin` (`.pinned`) |
 | Details popup | `FlyoutPresenter.routing`, `TextBlock.routing-title` `-subtitle` `-label` `-note`, `Button.pin` |

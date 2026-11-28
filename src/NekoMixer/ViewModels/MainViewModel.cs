@@ -125,6 +125,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private void OnTick()
     {
         if (++_tick % RefreshEveryNTicks == 0) Refresh();
+        Voicemeeter.Pump();
         foreach (var c in Channels) c.Poll();
     }
 
@@ -138,14 +139,26 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 foreach (var c in Channels) c.Dispose();
                 Channels.Clear();
                 _byKey.Clear();
-                var master = new ChannelViewModel(MasterKey, new EndpointChannel(_audio.Device!),
+                _masterInput = Voicemeeter.VirtualInputOf(_audio.Device!);
+                var strip = MasterStrip();
+                var master = new ChannelViewModel(MasterKey, MasterSource(strip),
                     _audio.ShortDeviceName(), null, ChannelViewModel.GlyphSpeakers, isMaster: true)
                 {
                     FullName = _audio.FullDeviceName(),
-                    Subtitle = "Default output device",
+                    Subtitle = MasterSubtitle(strip),
                 };
                 _byKey[MasterKey] = master;
                 Channels.Add(master);
+            }
+            else if (_byKey.TryGetValue(MasterKey, out var master))
+            {
+                // Voicemeeter may have been started or closed since the tile was made.
+                var strip = MasterStrip();
+                if (strip != (master.Source as VoicemeeterStripChannel)?.Strip)
+                {
+                    master.ReplaceSource(MasterSource(strip));
+                    master.Subtitle = MasterSubtitle(strip);
+                }
             }
 
             var seen = new HashSet<string> { MasterKey };
@@ -196,10 +209,29 @@ public partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Which Voicemeeter virtual input the default device is (null if it isn't one).</summary>
+    private int? _masterInput;
+
+    /// <summary>The Voicemeeter strip the master tile should drive, if Voicemeeter is running.</summary>
+    private int? MasterStrip() => _masterInput is { } k ? Voicemeeter.StripFor(k) : null;
+
+    /// <summary>
+    /// Voicemeeter ignores the Windows volume of its virtual inputs, so for those the master
+    /// tile drives the strip's fader instead (which also allows boosting up to +12 dB).
+    /// </summary>
+    private IVolumeChannel MasterSource(int? strip) => strip is { } s
+        ? new VoicemeeterStripChannel(s, Voicemeeter.HardwareStrips())
+        : new EndpointChannel(_audio.Device!);
+
+    private static string MasterSubtitle(int? strip) => strip is { } s
+        ? $"Default output device · Voicemeeter Strip[{s}] (dB)"
+        : "Default output device";
+
     public void Dispose()
     {
         _timer?.Stop();
         foreach (var c in Channels) c.Dispose();
         _audio.Dispose();
+        Voicemeeter.Shutdown();
     }
 }

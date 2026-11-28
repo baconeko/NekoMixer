@@ -46,7 +46,13 @@
               </Panel>
             </Button>
             <c:VolumeBar Grid.Row="1" Value="{Binding Volume}" Peak="{Binding Peak}" />
-            <TextBlock Grid.Row="1" Grid.Column="1" Classes="percent" Text="{Binding Percent}" />
+            <Panel Grid.Row="1" Grid.Column="1">
+              <TextBlock Classes="percent" Classes.db="{Binding ShowsDb}" Text="{Binding Percent}"
+                         IsVisible="{Binding !IsEditing}" ToolTip.Tip="Click to type a volume" />
+              <TextBox Classes="volume-edit" Classes.db="{Binding ShowsDb}" Text="{Binding EditText}"
+                       PlaceholderText="{Binding Percent}" IsVisible="{Binding IsEditing}"
+                       KeyDown="OnVolumeEditKeyDown" LostFocus="OnVolumeEditLostFocus" />
+            </Panel>
           </Grid>
         </Grid>
       </Border>
@@ -72,7 +78,13 @@
           </Button>
           <TextBlock Grid.Column="1" Classes="name" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
           <c:VolumeBar Grid.Column="2" Value="{Binding Volume}" Peak="{Binding Peak}" />
-          <TextBlock Grid.Column="3" Classes="percent" Text="{Binding Percent}" />
+          <Panel Grid.Column="3">
+            <TextBlock Classes="percent" Classes.db="{Binding ShowsDb}" Text="{Binding Percent}"
+                       IsVisible="{Binding !IsEditing}" ToolTip.Tip="Click to type a volume" />
+            <TextBox Classes="volume-edit" Classes.db="{Binding ShowsDb}" Text="{Binding EditText}"
+                     PlaceholderText="{Binding Percent}" IsVisible="{Binding IsEditing}"
+                     KeyDown="OnVolumeEditKeyDown" LostFocus="OnVolumeEditLostFocus" />
+          </Panel>
         </Grid>
       </Border>
     </DataTemplate>

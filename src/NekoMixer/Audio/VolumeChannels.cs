@@ -12,6 +12,23 @@ public interface IVolumeChannel : IDisposable
     float Peak { get; }
     /// <summary>True while the channel is actually playing audio.</summary>
     bool IsActive { get; }
+    /// <summary>The number shown next to the bar: percent by default.</summary>
+    string FormatVolume(float volume) => ((int)Math.Round(volume * 100)).ToString();
+    /// <summary>A typed-in volume ("50", "50%") as 0..1, or null if it isn't a number.</summary>
+    float? ParseVolume(string text) =>
+        VolumeText.ParseNumber(text, "%") is { } p ? Math.Clamp(p / 100f, 0f, 1f) : null;
+}
+
+public static class VolumeText
+{
+    /// <summary>"-6.5 dB", "+3", "50 %", "0,5" -> the number; the unit is optional. Null if it isn't a number.</summary>
+    public static float? ParseNumber(string text, string unit)
+    {
+        var s = text.Trim();
+        if (s.EndsWith(unit, StringComparison.OrdinalIgnoreCase)) s = s[..^unit.Length].TrimEnd();
+        return float.TryParse(s.Replace(',', '.'), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var v) && float.IsFinite(v) ? v : null;
+    }
 }
 
 /// <summary>The output device's master volume.</summary>

@@ -41,7 +41,10 @@ public partial class ChannelViewModel : ObservableObject, IDisposable
     public string? FullName { get; init; }
 
     /// <summary>Small second line in the details popup, e.g. "firefox.exe".</summary>
-    public string? Subtitle { get; init; }
+    public string? Subtitle { get; set; }
+
+    /// <summary>What's currently behind the tile (the master switches when Voicemeeter starts/stops).</summary>
+    public IVolumeChannel Source => _source;
 
     /// <summary>The master is always shown; apps with an unstable identity (no exe path) can't be remembered.</summary>
     public bool CanPin => !IsMaster && !Key.StartsWith("pid:", StringComparison.Ordinal);
@@ -60,7 +63,11 @@ public partial class ChannelViewModel : ObservableObject, IDisposable
     [ObservableProperty] private double _peak;
     [ObservableProperty] private bool _isActive = true;
 
-    public string Percent => ((int)Math.Round(Volume * 100)).ToString();
+    /// <summary>Percent, or dB when the tile drives a Voicemeeter strip.</summary>
+    public string Percent => _source.FormatVolume((float)Volume);
+
+    /// <summary>The label shows dB (a Voicemeeter strip), which needs a wider label: `TextBlock.percent.db`.</summary>
+    public bool ShowsDb => _source is VoicemeeterStripChannel;
 
     partial void OnVolumeChanged(double value)
     {
@@ -75,6 +82,26 @@ public partial class ChannelViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void ToggleMute() => IsMuted = !IsMuted;
+
+    /// <summary>True while the volume number is replaced by a box to type a value into.</summary>
+    [ObservableProperty] private bool _isEditing;
+    [ObservableProperty] private string? _editText;
+
+    /// <summary>Starts typing a volume; the box starts empty with the current value as a hint.</summary>
+    public void BeginEdit()
+    {
+        EditText = null;
+        IsEditing = true;
+    }
+
+    /// <summary>Applies the typed value (on commit) unless it's blank or not a number.</summary>
+    public void EndEdit(bool commit)
+    {
+        if (!IsEditing) return;
+        IsEditing = false;
+        if (commit && !string.IsNullOrWhiteSpace(EditText) && _source.ParseVolume(EditText) is { } v)
+            Volume = v;
+    }
 
     /// <summary>Set by MainViewModel: persists the pin and re-sorts the tiles.</summary>
     public Action<bool>? PinRequested { get; set; }
@@ -114,6 +141,12 @@ public partial class ChannelViewModel : ObservableObject, IDisposable
         var old = _source;
         _source = source;
         old.Dispose();
+        if (old.GetType() != source.GetType())
+        {
+            Poll(); // a different kind of source: show its value right away
+            OnPropertyChanged(nameof(Percent));
+            OnPropertyChanged(nameof(ShowsDb));
+        }
     }
 
     private static void Safe(Action a)
