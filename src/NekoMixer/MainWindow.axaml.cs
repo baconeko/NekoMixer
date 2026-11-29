@@ -14,7 +14,8 @@ public partial class MainWindow : Window
 {
     private const double EdgeSize = 5;      // resize border width, in DIPs
     private const double DragThreshold = 4; // movement that turns a tile click into a window drag
-    private const uint WM_NCHITTEST = 0x0084, WM_EXITSIZEMOVE = 0x0232;
+    private const uint WM_NCHITTEST = 0x0084, WM_EXITSIZEMOVE = 0x0232, WM_POWERBROADCAST = 0x0218;
+    private const nint PBT_APMRESUMEAUTOMATIC = 0x12;
     private const nint HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14,
         HTBOTTOM = 15, HTBOTTOMLEFT = 16, HTBOTTOMRIGHT = 17;
 
@@ -132,6 +133,10 @@ public partial class MainWindow : Window
                 break;
             case WM_EXITSIZEMOVE:
                 Dispatcher.UIThread.Post(SaveWindowState);
+                break;
+            case WM_POWERBROADCAST when wParam == PBT_APMRESUMEAUTOMATIC:
+                // Sent to every top-level window on wake, hidden ones included.
+                Dispatcher.UIThread.Post(_vm.OnResumed);
                 break;
         }
         if (_hotkeys?.HandleMessage(msg, wParam) == true) handled = true;
@@ -405,6 +410,13 @@ public partial class MainWindow : Window
             _settings.Save();
             _vm.RefreshNow();
         }, isChecked: _settings.HideInactive));
+        menu.Items.Add(Item("Voicemeeter gain control", () =>
+        {
+            _settings.VoicemeeterGain = !_settings.VoicemeeterGain;
+            _settings.Save();
+            _vm.RefreshNow(); // swaps the master tile between the Windows volume and the strip
+        }, isChecked: _settings.VoicemeeterGain));
+        menu.Items.Add(Item("Resync VB-Audio volumes", _vm.ResyncVbAudioVolumes));
         menu.Items.Add(Item("Show in taskbar", () =>
         {
             ShowInTaskbar = _settings.ShowInTaskbar = !_settings.ShowInTaskbar;

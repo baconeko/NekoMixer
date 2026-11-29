@@ -7,10 +7,11 @@ using NAudio.CoreAudioApi;
 namespace NekoMixer.Audio;
 
 /// <summary>
-/// Voicemeeter ignores the Windows volume of its virtual inputs ("Voicemeeter In 6" etc.), so for
-/// those devices the master tile drives the matching Voicemeeter strip instead, through the
-/// VoicemeeterRemote DLL that Voicemeeter installs. The DLL is only loaded when the default
-/// device is a Voicemeeter input, so nothing changes for anyone else.
+/// Voicemeeter ignores the Windows volume of its virtual inputs ("Voicemeeter In 6" etc.) unless
+/// that's enabled in the VAIO control panel, so with "Voicemeeter gain control" on the master tile
+/// drives the matching Voicemeeter strip instead, through the VoicemeeterRemote DLL that
+/// Voicemeeter installs. The DLL is only loaded when that's on and the default device is a
+/// Voicemeeter input, so nothing changes for anyone else. Used through <see cref="VbAudioSupport"/>.
 /// </summary>
 public static partial class Voicemeeter
 {
@@ -249,6 +250,7 @@ public sealed class VoicemeeterStripChannel : IVolumeChannel
     }
 
     public bool IsActive => true;
+    public bool ShowsDb => true;
 
     /// <summary>
     /// "+6 dB", "0 dB", "-20 dB". The sign comes from the unrounded value, so +0.4 dB shows as

@@ -12,6 +12,8 @@ public interface IVolumeChannel : IDisposable
     float Peak { get; }
     /// <summary>True while the channel is actually playing audio.</summary>
     bool IsActive { get; }
+    /// <summary>True when <see cref="FormatVolume"/> shows dB instead of percent (it needs a wider label).</summary>
+    bool ShowsDb => false;
     /// <summary>The number shown next to the bar: percent by default.</summary>
     string FormatVolume(float volume) => ((int)Math.Round(volume * 100)).ToString();
     /// <summary>A typed-in volume ("50", "50%") as 0..1, or null if it isn't a number.</summary>

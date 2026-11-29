@@ -16,9 +16,14 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private readonly Dictionary<string, ChannelViewModel> _byKey = [];
     private DispatcherTimer? _timer;
     private DispatcherTimer? _statusTimer;
+    private readonly VbAudioSupport _vbAudio;
     private int _tick;
 
-    public MainViewModel(Settings settings) => _settings = settings;
+    public MainViewModel(Settings settings)
+    {
+        _settings = settings;
+        _vbAudio = new VbAudioSupport(settings);
+    }
 
     public ObservableCollection<ChannelViewModel> Channels { get; } = [];
 
@@ -29,6 +34,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     public void Start()
     {
         if (_timer is not null) return; // already running; use SetPaused to stop/resume
+        if (_vbAudio.Start() is { } error) ShowStatus(error, isError: true);
         Refresh();
         _timer = new DispatcherTimer(PollInterval, DispatcherPriority.Background, (_, _) => OnTick());
         _timer.Start();
@@ -57,6 +63,23 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>Re-scan immediately (e.g. after toggling "hide inactive").</summary>
     public void RefreshNow() => Refresh();
+
+    /// <summary>Back from sleep/hibernate: VB-Audio drivers may have lost the Windows volumes.</summary>
+    public void OnResumed() => _vbAudio.OnResumed();
+
+    /// <summary>Menu command: resync the Windows volume of every VB-Audio device now.</summary>
+    public void ResyncVbAudioVolumes()
+    {
+        try
+        {
+            var names = _vbAudio.ResyncNow();
+            ShowStatus(names.Count == 0 ? "No VB-Audio devices found" : $"Resynced {string.Join(", ", names)}");
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Couldn't resync: {ex.Message}", isError: true);
+        }
+    }
 
     public RoutingViewModel CreateRouting(ChannelViewModel channel) =>
         new(channel, _audio, pinned => SetPinned(channel, pinned));
@@ -125,7 +148,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private void OnTick()
     {
         if (++_tick % RefreshEveryNTicks == 0) Refresh();
-        Voicemeeter.Pump();
+        _vbAudio.Pump();
         foreach (var c in Channels) c.Poll();
     }
 
@@ -139,13 +162,12 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 foreach (var c in Channels) c.Dispose();
                 Channels.Clear();
                 _byKey.Clear();
-                _masterInput = Voicemeeter.VirtualInputOf(_audio.Device!);
-                var strip = MasterStrip();
-                var master = new ChannelViewModel(MasterKey, MasterSource(strip),
+                var source = _vbAudio.MasterSource(_audio.Device!);
+                var master = new ChannelViewModel(MasterKey, source,
                     _audio.ShortDeviceName(), null, ChannelViewModel.GlyphSpeakers, isMaster: true)
                 {
                     FullName = _audio.FullDeviceName(),
-                    Subtitle = MasterSubtitle(strip),
+                    Subtitle = VbAudioSupport.MasterSubtitle(source),
                 };
                 _byKey[MasterKey] = master;
                 Channels.Add(master);
@@ -153,11 +175,10 @@ public partial class MainViewModel : ObservableObject, IDisposable
             else if (_byKey.TryGetValue(MasterKey, out var master))
             {
                 // Voicemeeter may have been started or closed since the tile was made.
-                var strip = MasterStrip();
-                if (strip != (master.Source as VoicemeeterStripChannel)?.Strip)
+                if (_vbAudio.UpdatedMasterSource(master.Source) is { } source)
                 {
-                    master.ReplaceSource(MasterSource(strip));
-                    master.Subtitle = MasterSubtitle(strip);
+                    master.ReplaceSource(source);
+                    master.Subtitle = VbAudioSupport.MasterSubtitle(source);
                 }
             }
 
@@ -209,29 +230,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Which Voicemeeter virtual input the default device is (null if it isn't one).</summary>
-    private int? _masterInput;
-
-    /// <summary>The Voicemeeter strip the master tile should drive, if Voicemeeter is running.</summary>
-    private int? MasterStrip() => _masterInput is { } k ? Voicemeeter.StripFor(k) : null;
-
-    /// <summary>
-    /// Voicemeeter ignores the Windows volume of its virtual inputs, so for those the master
-    /// tile drives the strip's fader instead (which also allows boosting up to +12 dB).
-    /// </summary>
-    private IVolumeChannel MasterSource(int? strip) => strip is { } s
-        ? new VoicemeeterStripChannel(s, Voicemeeter.HardwareStrips())
-        : new EndpointChannel(_audio.Device!);
-
-    private static string MasterSubtitle(int? strip) => strip is { } s
-        ? $"Default output device · Voicemeeter Strip[{s}] (dB)"
-        : "Default output device";
-
     public void Dispose()
     {
         _timer?.Stop();
         foreach (var c in Channels) c.Dispose();
         _audio.Dispose();
-        Voicemeeter.Shutdown();
+        _vbAudio.Dispose();
     }
 }

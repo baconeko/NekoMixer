@@ -67,7 +67,7 @@ public partial class ChannelViewModel : ObservableObject, IDisposable
     public string Percent => _source.FormatVolume((float)Volume);
 
     /// <summary>The label shows dB (a Voicemeeter strip), which needs a wider label: `TextBlock.percent.db`.</summary>
-    public bool ShowsDb => _source is VoicemeeterStripChannel;
+    public bool ShowsDb => _source.ShowsDb;
 
     partial void OnVolumeChanged(double value)
     {

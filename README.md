@@ -19,7 +19,9 @@ dotnet publish src/NekoMixer -p:PublishProfile=win-x64
 
 - **Drag** anywhere to move, drag any edge or corner to resize. Window tools like PowerToys FancyZones can move and resize it too.
 - **Click an app's icon** to mute it.
-- **Click the volume number** to type a volume (Enter applies; Esc, clicking away or leaving it blank keeps the old one). On a Voicemeeter input the number is in dB, from -60 to +12.
+- **Click the volume number** to type a volume (Enter applies; Esc, clicking away or leaving it blank keeps the old one). With Voicemeeter gain control on, the master tile of a Voicemeeter input shows dB, from -60 to +12.
+- **Voicemeeter inputs**: Voicemeeter ignores their Windows volume unless it's enabled in the VAIO control panel. Either enable it there, or turn on **Voicemeeter gain control** (right-click menu, off by default) to have the master tile drive the Voicemeeter strip's gain instead.
+- **VB-Audio volume resync**: with the Windows volume enabled in the driver (e.g. in the VAIO control panel), a Voicemeeter or VB-Cable input can play much quieter than its Windows volume says until the slider is moved. NekoMixer nudges the volume of every VB-Audio device one step and back on startup, after waking from sleep and when audio devices change. If one still sounds off, use **Resync VB-Audio volumes** in the right-click menu.
 - **Click an app's name or tile** to choose which input/output device that app uses.
 - **Right-click** anywhere for columns, theme, always-on-top, lock position, position/size, keybinds, settings.
 

@@ -26,6 +26,13 @@ public sealed class Settings
     public bool HideInactive { get; set; }
     public bool ShowInTaskbar { get; set; } = true;
 
+    /// <summary>
+    /// On a Voicemeeter virtual input, the master tile drives the Voicemeeter strip's gain (dB)
+    /// instead of the Windows volume. Off by default: the Windows volume works once it's enabled
+    /// for that input in the VAIO control panel.
+    /// </summary>
+    public bool VoicemeeterGain { get; set; }
+
     /// <summary>Pinned apps (exe paths, or "#system" for system sounds): always shown, even when inactive.</summary>
     public List<string> PinnedApps { get; set; } = [];
 
